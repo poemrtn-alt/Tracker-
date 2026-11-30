@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Tracker Ojol</title>
+<link rel="icon" href="tracker-icon-192.png">
+<link rel="apple-touch-icon" href="tracker-icon-192.png">
+<link rel="manifest" href="tracker-manifest.webmanifest">
+<meta name="theme-color" content="#00a846">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { padding-bottom: env(safe-area-inset-bottom, 0px); }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+
+:root {
+  --ink: #16281f; --muted: #6d7f75;
+  --bg: #eef7f1; --bg2: #f4f2ff;
+  --card: #ffffff; --line: #e2ece6;
+  --green: #00a846; --green-soft: #dff6e8;
+  --amber: #e8860c; --amber-soft: #fff1d4;
+  --blue: #1f84e0; --blue-soft: #e0eefe;
+  --violet: #7a4de0; --violet-soft: #ece4ff;
+  --pink: #e0488a; --pink-soft: #ffe3ef;
+  --red: #dc3b3b;
+  --shadow: 0 4px 16px rgba(20, 70, 45, .08);
+  --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #e8f1ec; --muted: #94a69c; --bg: #0d1511; --bg2: #121225;
+    --card: #17211b; --line: #26352c;
+    --green-soft: #12301f; --amber-soft: #36290c; --blue-soft: #10253d;
+    --violet-soft: #231b3d; --pink-soft: #3a1829; --shadow: none;
+  }
+  :root:not([data-theme="light"]) .reset { background: #3a1c1c; }
+}
+:root[data-theme="dark"] {
+  --ink: #e8f1ec; --muted: #94a69c; --bg: #0d1511; --bg2: #121225;
+    --card: #17211b; --line: #26352c;
+    --green-soft: #12301f; --amber-soft: #36290c; --blue-soft: #10253d;
+    --violet-soft: #231b3d; --pink-soft: #3a1829; --shadow: none;
+}
+:root[data-theme="dark"] .reset { background: #3a1c1c; }
+
+body {
+  font-family: var(--font); color: var(--ink); font-size: 15px; line-height: 1.4;
+  background-color: var(--bg);
+  background-image: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased; padding-bottom: 36px; min-height: 100vh;
+}
+.wrap { max-width: 520px; margin: 0 auto; padding: 0 14px; }
+
+/* ── Hero ── */
+.hero {
+  position: relative; overflow: hidden; color: #fff;
+  background: linear-gradient(150deg, #00a845 0%, #08a98d 52%, #1d86e0 100%);
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 0 26px; border-radius: 0 0 32px 32px;
+  box-shadow: 0 10px 28px rgba(0, 120, 90, .25);
+}
+.hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,.12); }
+.hero::before { width: 190px; height: 190px; right: -60px; top: -70px; }
+.hero::after  { width: 120px; height: 120px; left: -40px; bottom: -50px; background: rgba(255,255,255,.09); }
+.hero .wrap { position: relative; z-index: 1; }
+.top { display: flex; justify-content: space-between; align-items: center; }
+.top b { font-size: 17px; font-weight: 800; }
+.nav { background: rgba(255,255,255,.22); border: none; color: #fff; font-size: 22px; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; line-height: 1; padding-bottom: 3px; }
+.lbl { margin-top: 18px; font-size: 14px; opacity: .9; }
+.big { font-size: 42px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; margin-top: 2px; text-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.bar { height: 12px; border-radius: 8px; background: rgba(255,255,255,.28); margin-top: 16px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: 8px; background: #fff; transition: width .4s ease, background .3s; }
+.meta { display: flex; justify-content: space-between; font-size: 13px; opacity: .92; margin-top: 7px; }
+.status { margin-top: 14px; font-size: 15px; line-height: 1.45; background: rgba(255,255,255,.16); padding: 10px 12px; border-radius: 14px; }
+.status b { font-weight: 800; }
+
+/* ── Stats ── */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+.stat { border-radius: 18px; padding: 12px 8px; text-align: center; box-shadow: var(--shadow); }
+.stat i { display: block; font-style: normal; font-size: 20px; margin-bottom: 2px; }
+.stat b { display: block; font-size: 18px; font-weight: 800; }
+.stat span { font-size: 12px; color: var(--muted); }
+.s1 { background: var(--amber-soft); } .s2 { background: var(--blue-soft); } .s3 { background: var(--violet-soft); }
+
+h2 { font-size: 18px; font-weight: 800; margin: 24px 2px 4px; }
+.hint { font-size: 13px; color: var(--muted); margin: 0 2px 10px; }
+
+/* ── Pilih tanggal ── */
+.picker { background: var(--card); border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; }
+.head, .opt {
+  width: 100%; display: flex; align-items: center; gap: 12px;
+  padding: 14px; background: none; border: none; color: inherit;
+  font: inherit; text-align: left; cursor: pointer;
+}
+.date {
+  width: 50px; height: 50px; flex: none; border-radius: 15px; text-align: center;
+  display: flex; flex-direction: column; justify-content: center;
+  background: var(--blue-soft); color: var(--blue);
+}
+.date b { font-size: 19px; font-weight: 800; line-height: 1.05; }
+.date span { font-size: 11px; font-weight: 700; opacity: .85; }
+.head .date { color: #fff; background: linear-gradient(135deg, #5b7cfa, #8b5cf6); box-shadow: 0 4px 10px rgba(110, 90, 240, .3); }
+.head.hit  .date { background: linear-gradient(135deg, #00b050, #12b8a0); box-shadow: 0 4px 10px rgba(0, 170, 100, .3); }
+.head.miss .date { background: linear-gradient(135deg, #f5a623, #ee7a1a); box-shadow: 0 4px 10px rgba(240, 140, 20, .3); }
+.opt.hit  .date { background: var(--green-soft); color: var(--green); }
+.opt.miss .date { background: var(--amber-soft); color: var(--amber); }
+.opt.sun  .date { color: var(--red); }
+.sum { flex: 1; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sum .none { color: var(--muted); font-weight: 500; }
+.sum .dur { font-size: 12px; font-weight: 700; color: var(--blue); background: var(--blue-soft); padding: 2px 9px; border-radius: 10px; }
+.chev { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--bg); color: var(--muted); display: grid; place-items: center; font-size: 15px; transition: transform .2s; }
+.picker.open .chev { transform: rotate(180deg); }
+
+.menu { display: none; max-height: 270px; overflow-y: auto; border-top: 1px solid var(--line); }
+.picker.open .menu { display: block; }
+.opt { padding: 9px 14px; border-bottom: 1px solid var(--line); }
+.opt:last-child { border-bottom: none; }
+.opt .date { width: 42px; height: 42px; border-radius: 12px; }
+.opt .date b { font-size: 16px; }
+.opt.sel { background: var(--green-soft); }
+
+.form { padding: 16px; border-top: 1px solid var(--line); }
+.picker.open .form { display: none; }
+.form label { display: block; font-size: 13px; color: var(--muted); margin: 0 0 5px; }
+.money { display: flex; align-items: center; gap: 6px; }
+.money input {
+  width: 100%; min-width: 0; font: inherit; font-size: 20px; font-weight: 700; text-align: right;
+  padding: 10px 12px; border-radius: 14px; border: 2px solid var(--line);
+  background: var(--bg); color: var(--ink); -moz-appearance: textfield;
+}
+.money input::-webkit-outer-spin-button, .money input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.money input::placeholder { color: var(--muted); font-weight: 500; }
+.money input:focus { outline: none; border-color: var(--blue); background: var(--card); }
+.money input.hit  { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+.money input.miss { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+.money em { font-style: normal; font-size: 14px; color: var(--muted); }
+.times { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.times input {
+  font: inherit; font-size: 16px; font-weight: 600; flex: 1; min-width: 0;
+  padding: 9px 8px; border-radius: 12px; border: 2px solid var(--line);
+  background: var(--bg); color: var(--ink);
+}
+.times input:focus { outline: none; border-color: var(--blue); }
+.form .gap { height: 14px; }
+
+/* ── Kartu detail ── */
+details { background: var(--card); box-shadow: var(--shadow); border-radius: 20px; margin-top: 14px; overflow: hidden; }
+summary { padding: 15px 16px; font-weight: 800; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; width: 26px; height: 26px; border-radius: 50%; background: var(--bg); color: var(--muted); display: grid; place-items: center; font-size: 18px; line-height: 1; }
+details[open] summary::after { content: "–"; }
+
+.rows { padding: 0 16px 14px; }
+.note { font-size: 13px; color: var(--muted); padding-bottom: 6px; }
+.row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.row .ic { width: 32px; height: 32px; flex: none; border-radius: 10px; display: grid; place-items: center; font-size: 16px; }
+.row .nm { flex: 1; font-weight: 600; }
+.row .nm small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
+.row .val { font-weight: 800; }
+.c-green { background: var(--green-soft); } .c-blue { background: var(--blue-soft); } .c-amber { background: var(--amber-soft); }
+.c-violet { background: var(--violet-soft); } .c-pink { background: var(--pink-soft); }
+.amt {
+  font: inherit; font-weight: 700; text-align: right; width: 130px;
+  border: none; border-bottom: 2px dashed var(--muted); border-radius: 0;
+  background: transparent; color: inherit; padding: 2px 0;
+}
+.amt:focus { outline: none; border-bottom: 2px solid var(--blue); }
+.total {
+  display: flex; align-items: center; justify-content: space-between; margin-top: 8px;
+  padding: 13px 14px; border-radius: 16px; font-weight: 800; font-size: 16px;
+  background: linear-gradient(135deg, var(--green-soft), var(--blue-soft));
+}
+.total.ok { background: linear-gradient(135deg, #fff2a8, #ffd9a0); color: #5a3a00; }
+
+.hist { padding: 0 16px 8px; }
+.hist .note { padding: 4px 0 10px; }
+.hrow { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: none; border: none; border-top: 1px solid var(--line); padding: 11px 0; font: inherit; font-size: 14px; color: inherit; text-align: left; cursor: pointer; }
+.hrow small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+.hrow.cur span b { color: var(--green); }
+
+details ul { padding: 0 16px 14px 34px; font-size: 14px; color: var(--muted); }
+details li { margin-bottom: 6px; }
+
+textarea { width: 100%; font: inherit; font-size: 13px; padding: 10px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); resize: vertical; }
+textarea:focus { outline: none; border-color: var(--blue); }
+.xbtns { display: flex; gap: 10px; margin-top: 10px; }
+.btn { flex: 1; font: inherit; font-weight: 800; font-size: 14px; border: none; border-radius: 14px; padding: 12px; color: #fff; cursor: pointer; background: linear-gradient(135deg, #00b050, #12b8a0); }
+.btn.alt { background: linear-gradient(135deg, #5b7cfa, #8b5cf6); }
+.reset { display: block; margin: 22px auto 0; background: #ffe6e6; border: none; color: var(--red); font: inherit; font-size: 14px; font-weight: 700; padding: 10px 18px; border-radius: 20px; cursor: pointer; }
+
+.sum .nt { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 10px; }
+.nt.pos { color: var(--green); background: var(--green-soft); }
+.nt.neg { color: var(--red); background: var(--pink-soft); }
+.dnet { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; border-radius: 14px; font-weight: 700; margin-bottom: 12px; }
+.dnet small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
+.dnet.pos { background: var(--green-soft); } .dnet.neg { background: var(--pink-soft); }
+.dnet b { font-size: 18px; }
+.nab { width: 100%; font: inherit; font-weight: 800; font-size: 15px; padding: 12px; border-radius: 14px; border: 2px dashed var(--pink); background: transparent; color: var(--pink); cursor: pointer; }
+.nab.on { border-style: solid; background: var(--pink-soft); }
+.mini { height: 8px; border-radius: 6px; background: var(--pink-soft); overflow: hidden; margin: 0 0 4px; }
+.mini i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #f06fa8, #ee7a1a); }
+
+.chip { font: inherit; font-size: 11px; font-weight: 700; border: none; border-radius: 10px; padding: 2px 8px; background: var(--violet-soft); color: var(--violet); cursor: pointer; margin-right: 6px; }
+.del { background: none; border: none; color: var(--muted); font-size: 17px; padding: 4px; cursor: pointer; }
+.amt.x { width: 100px; }
+.addbtn { width: 100%; margin-top: 10px; font: inherit; font-weight: 800; padding: 11px; border-radius: 14px; border: 2px dashed var(--violet); background: transparent; color: var(--violet); cursor: pointer; }
+.addform { display: none; margin-top: 10px; padding: 12px; border-radius: 16px; background: var(--bg); }
+.addform input[type=text] { width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--ink); margin-bottom: 8px; }
+.addform input:focus { outline: none; border-color: var(--violet); }
+.seg { display: flex; gap: 6px; margin-bottom: 10px; }
+.seg button { flex: 1; font: inherit; font-size: 13px; font-weight: 700; padding: 9px 6px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; }
+.seg button.on { border-color: var(--violet); background: var(--violet-soft); color: var(--violet); }
+.acts { display: flex; gap: 8px; }
+.acts button { flex: 1; font: inherit; font-weight: 800; padding: 11px; border-radius: 12px; border: none; background: var(--green); color: #fff; cursor: pointer; }
+.acts .ghost { background: var(--line); color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="top"><button class="nav" onclick="shift(-1)" aria-label="Bulan sebelumnya">‹</button><b id="mname"></b><button class="nav" onclick="shift(1)" aria-label="Bulan berikutnya">›</button></div>
+    <div class="lbl">Sisa bersih</div>
+    <div class="big" id="net">Rp 0</div>
+    <div class="bar"><i id="fill"></i></div>
+    <div class="meta"><span id="pct">0%</span><span>Target Rp 900.000</span></div>
+    <div class="status" id="status"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat s1"><i>📅</i><b id="days">0</b><span>hari kerja</span></div>
+    <div class="stat s2"><i>⏱️</i><b id="hours">–</b><span>total jam</span></div>
+    <div class="stat s3"><i>⚡</i><b id="avg">–</b><span>rata-rata/hari</span></div>
+  </div>
+
+  <h2>📝 Catat per hari</h2>
+  <p class="hint">Tap panah ▾ untuk ganti tanggal. Target harian 200rb.</p>
+  <div class="picker" id="picker">
+    <button class="head" id="pickHead" onclick="togglePick()">
+      <span class="date"><b id="pn">1</b><span id="pd"></span></span>
+      <span class="sum" id="psum"></span>
+      <span class="chev">▾</span>
+    </button>
+    <div class="menu" id="menu"></div>
+    <div class="form" id="form"></div>
+  </div>
+
+  <details open>
+    <summary>💵 Penghasilan bulan ini</summary>
+    <div class="rows">
+      <p class="note">Cuma punya total kotor satu bulan? Isi langsung di sini (tap angka bergaris putus-putus).</p>
+      <div id="manRows"></div>
+    </div>
+  </details>
+
+  <details open>
+    <summary>💰 Rincian biaya per hari</summary>
+    <div class="rows">
+      <p class="note">Biaya dihitung per hari kerja dan langsung mengurangi penghasilan hari itu. Tap angka untuk mengubah.</p>
+      <div class="row"><span class="ic c-amber">🛵</span><span class="nm">Sewa molis<small id="mSub"></small></span><input class="amt" data-k="molis" type="text" inputmode="numeric" onfocus="editCfg(this)" onblur="saveCfg(this)"></div>
+      <div class="row"><span class="ic c-violet">🔋</span><span class="nm">Sewa baterai<small id="bSub"></small></span><input class="amt" data-k="batre" type="text" inputmode="numeric" onfocus="editCfg(this)" onblur="saveCfg(this)"></div>
+      <div class="row"><span class="ic c-pink">👩</span><span class="nm">Setoran nyokap<small id="nSub"></small></span><input class="amt" data-k="nyokap" type="text" inputmode="numeric" onfocus="editCfg(this)" onblur="saveCfg(this)"></div>
+      <div class="row"><span class="ic c-blue">🏠</span><span class="nm">Sewa rumah Cibitung<small id="rSub"></small></span><input class="amt" data-k="sewa" type="text" inputmode="numeric" onfocus="editCfg(this)" onblur="saveCfg(this)"></div>
+      <div id="extraRows"></div>
+      <button class="addbtn" id="addBtn" onclick="showAdd()">＋ Tambah pengeluaran lain</button>
+      <div class="addform" id="addForm">
+        <input id="xName" type="text" placeholder="Nama, mis. Pulsa atau Makan">
+        <input id="xAmt" type="text" inputmode="numeric" placeholder="Nominal, mis. 15000">
+        <div class="seg"><button id="mDay" class="on" onclick="setMode('day')">Per hari kerja</button><button id="mOnce" onclick="setMode('once')">Sekali bulan ini</button></div>
+        <div class="acts"><button onclick="addExtra()">Simpan</button><button class="ghost" onclick="hideAdd()">Batal</button></div>
+      </div>
+      <div class="row"><span class="ic c-green">🧾</span><span class="nm">Total biaya per hari<small id="tSub"></small></span><span class="val" id="perDay">Rp 0</span></div>
+      <div class="total" id="total"><span>Sisa bersih<span id="smile"></span></span><span id="net2">Rp 0</span></div>
+    </div>
+  </details>
+
+  <details open>
+    <summary>🐷 Nabung</summary>
+    <div class="rows">
+      <div class="row"><span class="ic c-pink">💰</span><span class="nm">Nabung per hari<small>tap 🐷 di catatan harian untuk mencatat</small></span><input class="amt" data-k="nabung" type="text" inputmode="numeric" onfocus="editCfg(this)" onblur="saveCfg(this)"></div>
+      <div id="nabStats"></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>📊 Riwayat per bulan</summary>
+    <div class="hist" id="hist"></div>
+  </details>
+
+  <details>
+    <summary>🔄 Pindah data ke HP lain</summary>
+    <div class="rows">
+      <p class="note">Di HP lama tap Ekspor, lalu kirim teksnya (misalnya lewat WhatsApp). Di HP baru, tempel teksnya di kotak ini lalu tap Impor.</p>
+      <textarea id="xfer" rows="4" placeholder="Hasil ekspor muncul di sini. Atau tempel data dari HP lain."></textarea>
+      <div class="xbtns">
+        <button class="btn" onclick="exportData()">📤 Ekspor</button>
+        <button class="btn alt" id="impBtn" onclick="twoTap(this, importData)">📥 Impor</button>
+      </div>
+      <p class="note" id="xmsg" style="padding-top:10px"></p>
+    </div>
+  </details>
+
+  <details>
+    <summary>💡 Cara pakai</summary>
+    <ul>
+      <li>Tap panah ▾ untuk pilih tanggal, lalu isi penghasilan dan jam kerja. Sisa bersih dan durasi dihitung otomatis.</li>
+      <li>Cuma punya total kotor sebulan (tanpa rincian harian)? Isi di Rincian biaya: Penghasilan kotor dan Hari kerja.</li>
+      <li>Semua biaya (molis, baterai, nyokap, rumah) diatur per hari dan langsung mengurangi penghasilan hari itu. Angkanya bisa diubah di Rincian biaya per hari.</li>
+      <li>Ada biaya lain? Tap ＋ Tambah pengeluaran lain di Rincian biaya. Pilih per hari kerja (ikut mengurangi penghasilan tiap hari) atau sekali bulan ini.</li>
+      <li>Tap tombol 🐷 di catatan harian tiap kali menabung. Totalnya muncul di bagian Nabung.</li>
+      <li>✅ target harian 200rb tercapai, ⚠️ di bawah target. 😊 muncul kalau target bulanan tercapai.</li>
+      <li>Pakai panah ‹ › di atas untuk pindah bulan. Data tiap bulan tersimpan sendiri.</li>
+      <li>Data tersimpan di HP, aman walau browser ditutup.</li>
+    </ul>
+  </details>
+
+  <button class="reset" onclick="twoTap(this, resetAll)">Hapus data bulan ini</button>
+</div>
+
+<script>
+const TARGET = 900_000, DAILY = 200_000;
+const DEF = { molis: 75_000, batre: 0, nyokap: 47_000, sewa: 47_000, nabung: 10_000 };
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const DAY_ID = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const now = new Date(), curY = now.getFullYear(), curM = now.getMonth();
+const $ = id => document.getElementById(id);
+const rp = n => (n < 0 ? '-' : '') + 'Rp ' + Math.abs(n).toLocaleString('id-ID');
+const pad = n => String(n).padStart(2, '0');
+
+// September 2026 tetap pakai kunci lama, jadi data lama tetap terbaca
+const keyFor = (y, m) => (y === 2026 && m === 8) ? 'kwf_ojol_sept2026_v2' : `kwf_ojol_${y}_${pad(m + 1)}`;
+
+function readJSON(k, fallback) {
+  try { return { ...fallback, ...(JSON.parse(localStorage.getItem(k) || '{}') || {}) }; } catch (e) { return { ...fallback }; }
+}
+const readDb  = (y, m) => { try { return JSON.parse(localStorage.getItem(keyFor(y, m)) || '{}') || {}; } catch (e) { return {}; } };
+const readMan = (y, m) => readJSON(keyFor(y, m) + '_man', { gross: 0, days: 0 });
+// Biaya per bulan. Bulan baru otomatis mewarisi pengaturan bulan terakhir yang pernah disimpan.
+function mkCfg(o) { return { ...DEF, ...(o || {}), extras: ((o && o.extras) || []).map(x => ({ ...x })) }; }
+function readCfg(y, m) {
+  try {
+    for (let i = 0; i < 24; i++) {
+      const d = new Date(y, m - i, 1), k = keyFor(d.getFullYear(), d.getMonth());
+      const c2 = localStorage.getItem(k + '_cfg2');
+      if (c2) {
+        const o = mkCfg(JSON.parse(c2));
+        if (i > 0) o.extras = o.extras.filter(x => x.mode !== 'once');   // biaya sekali tidak ikut ke bulan berikutnya
+        return o;
+      }
+      const c1 = localStorage.getItem(k + '_cfg');   // versi lama: ambil tarif molis & baterai saja
+      if (c1) { const o = JSON.parse(c1); return mkCfg({ molis: o.molis ?? DEF.molis, batre: o.batre ?? DEF.batre }); }
+    }
+  } catch (e) {}
+  return mkCfg();
+}
+// Total bulan: pakai catatan harian kalau ada, kalau tidak pakai total yang diisi manual
+function totals(db, man) {
+  let g = 0, d = 0;
+  Object.values(db).forEach(e => { if (e.income > 0) { g += e.income; d++; } });
+  return d ? { g, d, daily: true } : { g: man.gross || 0, d: man.days || 0, daily: false };
+}
+// Semua biaya per hari. Dihitung per hari kerja; kalau cuma ada total kotor dan hari kerja kosong, dihitung sebulan penuh.
+const extraSum = (c, mode) => (c.extras || []).filter(x => (x.mode === 'once') === (mode === 'once')).reduce((a, x) => a + (x.amt || 0), 0);
+const dailyCost = c => c.molis + c.batre + c.nyokap + c.sewa + extraSum(c, 'day');
+const rentDays = (t, dim) => t.d > 0 ? t.d : (t.g > 0 ? dim : 0);
+const netOf = (t, c, dim) => t.g - rentDays(t, dim) * dailyCost(c) - extraSum(c, 'once');
+
+function allMonths() {
+  const set = new Set();
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i), mt = k.match(/^kwf_ojol_(\d{4})_(\d{2})(?:_man)?$/);
+      if (mt) set.add(mt[1] + '-' + (+mt[2] - 1));
+      else if (k === keyFor(2026, 8) || k === keyFor(2026, 8) + '_man') set.add('2026-8');
+    }
+  } catch (e) {}
+  return [...set].map(id => id.split('-').map(Number));
+}
+
+let Y = curY, M = curM, DIM = 30, DAYS = [], TODAY = -1, isPast = false;
+let db = {}, man = { gross: 0, days: 0 }, cfg = mkCfg(), sel = 1;
+
+const get = n => db[n] || { income: 0, start: '', end: '' };
+function save() {
+  try {
+    localStorage.setItem(keyFor(Y, M), JSON.stringify(db));
+    const ck = keyFor(Y, M) + '_cfg2';
+    if (!localStorage.getItem(ck)) localStorage.setItem(ck, JSON.stringify(cfg));
+  } catch (e) {}
+}
+function writeMan() { try { localStorage.setItem(keyFor(Y, M) + '_man', JSON.stringify(man)); } catch (e) {} }
+
+function mins(s, e) {
+  if (!s || !e) return 0;
+  const [sh, sm] = s.split(':').map(Number), [eh, em] = e.split(':').map(Number);
+  let m = (eh * 60 + em) - (sh * 60 + sm);
+  if (m <= 0) m += 1440;           // lewat tengah malam
+  return m;
+}
+const fmt = m => m > 0 ? Math.floor(m / 60) + 'j' + (m % 60 ? ' ' + (m % 60) + 'm' : '') : '';
+
+const st = n => { const i = get(n).income || 0; return i >= DAILY ? 'hit' : i > 0 ? 'miss' : 'none'; };
+function sumHTML(n) {
+  const e = get(n), inc = e.income || 0, d = fmt(mins(e.start, e.end));
+  let h = inc > 0 ? rp(inc) + ' ' + (inc >= DAILY ? '✅' : '⚠️') : '<span class="none">Belum diisi</span>';
+  if (inc > 0) { const b = inc - dailyCost(cfg); h += `<span class="nt ${b >= 0 ? 'pos' : 'neg'}">bersih ${rp(b)}</span>`; }
+  if (d) h += `<span class="dur">${d}</span>`;
+  if (e.saved) h += '🐷';
+  return h;
+}
+
+function dayNetHTML(n) {
+  const inc = get(n).income || 0;
+  if (!inc) return '';
+  const dc = dailyCost(cfg), b = inc - dc;
+  return `<div class="dnet ${b >= 0 ? 'pos' : 'neg'}"><span>Bersih hari ini<small>setelah biaya ${rp(dc)} per hari</small></span><b>${rp(b)}</b></div>`;
+}
+
+function toggleSave() {
+  db[sel] = { ...get(sel), saved: get(sel).saved ? 0 : cfg.nabung };
+  clean(sel); save();
+  renderSel(); refreshSum(); recalc();
+}
+
+function build() {
+  $('menu').innerHTML = DAYS.map(({ n, day, sun }) => `
+    <button class="opt ${st(n)} ${sun ? 'sun' : ''}" id="o${n}" onclick="pick(${n})">
+      <span class="date"><b>${n}</b><span>${day}</span></span>
+      <span class="sum">${sumHTML(n)}</span>
+    </button>`).join('');
+  renderSel();
+}
+
+function renderSel() {
+  const { n, day } = DAYS[sel - 1], e = get(n), inc = e.income || 0;
+  $('pickHead').className = 'head ' + st(n);
+  $('pn').textContent = n;
+  $('pd').textContent = day;
+  $('psum').innerHTML = sumHTML(n);
+  document.querySelectorAll('.opt.sel').forEach(o => o.classList.remove('sel'));
+  $('o' + n).classList.add('sel');
+  $('form').innerHTML = `
+    <label>Penghasilan (ribuan, 200 = Rp 200.000)</label>
+    <div class="money">
+      <input type="number" inputmode="numeric" placeholder="0" value="${inc ? inc / 1000 : ''}"
+        class="${inc >= DAILY ? 'hit' : inc > 0 ? 'miss' : ''}" onchange="setIncome(this)">
+      <em>rb</em>
+    </div>
+    <div class="gap"></div>
+    <label>Jam kerja</label>
+    <div class="times">
+      <input type="time" value="${e.start || ''}" onchange="setTime('start', this)">
+      <span>sampai</span>
+      <input type="time" value="${e.end || ''}" onchange="setTime('end', this)">
+    </div>
+    <div class="gap"></div>
+    <div id="dayNet">${dayNetHTML(n)}</div>
+    <button class="nab ${e.saved ? 'on' : ''}" onclick="toggleSave()">🐷 ${e.saved ? 'Sudah nabung ' + rp(e.saved) : 'Nabung ' + rp(cfg.nabung)}</button>`;
+}
+
+function togglePick() { $('picker').classList.toggle('open'); }
+function pick(n) { sel = n; $('picker').classList.remove('open'); renderSel(); }
+
+function refreshSum() {
+  $('pickHead').className = 'head ' + st(sel);
+  $('psum').innerHTML = sumHTML(sel);
+  const o = $('o' + sel);
+  o.className = `opt sel ${st(sel)} ${DAYS[sel - 1].sun ? 'sun' : ''}`;
+  o.querySelector('.sum').innerHTML = sumHTML(sel);
+  $('dayNet').innerHTML = dayNetHTML(sel);
+}
+
+function setIncome(input) {
+  const raw = parseFloat(input.value);
+  const val = isNaN(raw) || raw <= 0 ? 0 : Math.round(raw * 1000);
+  db[sel] = { ...get(sel), income: val };
+  clean(sel); save();
+  input.className = val >= DAILY ? 'hit' : val > 0 ? 'miss' : '';
+  refreshSum();
+  recalc();
+}
+
+function setTime(which, input) {
+  db[sel] = { ...get(sel), [which]: input.value };
+  clean(sel); save();
+  refreshSum();
+  recalc();
+}
+
+function clean(n) {
+  const e = db[n];
+  if (e && !e.income && !e.start && !e.end && !e.saved) delete db[n];
+}
+
+function renderMan(t) {
+  const note = t.daily ? 'dari catatan harian' : 'isi total saja';
+  $('manRows').innerHTML = `
+    <div class="row"><span class="ic c-green">💵</span><span class="nm">Penghasilan kotor<small>${note}</small></span>
+      ${t.daily ? `<span class="val">${rp(t.g)}</span>`
+        : `<input class="amt" data-m="gross" type="text" inputmode="numeric" value="${rp(man.gross || 0)}" onfocus="editMan(this)" onblur="saveMan(this)">`}</div>
+    <div class="row"><span class="ic c-blue">📅</span><span class="nm">Hari kerja<small>${t.daily ? note : 'kosong = sewa dihitung sebulan penuh'}</small></span>
+      ${t.daily ? `<span class="val">${t.d} hari</span>`
+        : `<input class="amt" data-m="days" type="text" inputmode="numeric" value="${man.days || 0} hari" onfocus="editMan(this)" onblur="saveMan(this)">`}</div>`;
+}
+function editMan(el) { el.value = man[el.dataset.m] || ''; el.select(); }
+function saveMan(el) {
+  const v = parseInt(String(el.value).replace(/\D/g, ''), 10);
+  man[el.dataset.m] = isNaN(v) ? 0 : v;
+  writeMan();
+  recalc();
+}
+
+function recalc() {
+  let total = 0, timed = 0;
+  Object.values(db).forEach(e => { const m = mins(e.start, e.end); if (m > 0) { total += m; timed++; } });
+  const t = totals(db, man);
+  const net = netOf(t, cfg, DIM);
+  const rd = rentDays(t, DIM), full = !t.d && rd > 0, dc = dailyCost(cfg);
+  const sub = r => `× ${rd} hari${full ? ' (sebulan penuh)' : ''} = ${rp(rd * r)}`;
+  $('mSub').textContent = sub(cfg.molis);
+  $('bSub').textContent = sub(cfg.batre);
+  $('nSub').textContent = sub(cfg.nyokap);
+  $('rSub').textContent = sub(cfg.sewa);
+  $('perDay').textContent = rp(dc);
+  const once = extraSum(cfg, 'once');
+  $('tSub').textContent = sub(dc) + (once ? ` + ${rp(once)} sekali` : '');
+  renderExtras(rd);
+
+  $('days').textContent = t.d;
+  $('hours').textContent = fmt(total) || '–';
+  $('avg').textContent = timed ? fmt(Math.round(total / timed)) : '–';
+  renderMan(t);
+  $('net').textContent = rp(net);
+  $('net2').textContent = rp(net);
+  const ok = net >= TARGET && (t.g > 0);
+  $('smile').textContent = ok ? ' 😊' : '';
+  $('total').className = 'total' + (ok ? ' ok' : '');
+
+  const pct = (net / TARGET) * 100;
+  const fill = $('fill');
+  fill.style.width = Math.min(100, Math.max(0, pct)) + '%';
+  fill.style.background = ok ? '#ffe14d' : '#fff';
+  $('pct').textContent = Math.round(Math.max(0, pct)) + '%';
+
+  const left = TODAY > 0 ? DIM - TODAY : isPast ? 0 : Math.max(0, DIM - t.d);
+  let msg;
+  if (t.g === 0 && t.d === 0) {
+    msg = 'Belum ada data. Isi penghasilan hari pertama di bawah, atau isi total kotor di Rincian biaya.';
+  } else if (ok) {
+    msg = `😊 <b>Target tercapai!</b> Lebih ${rp(net - TARGET)} dari target.`;
+  } else {
+    const short = TARGET - net;
+    msg = `Kurang <b>${rp(short)}</b> lagi.`;
+    if (left > 0) {
+      const perDay = Math.ceil((short + left * dailyCost(cfg)) / left);
+      msg += ` Butuh ±<b>${rp(perDay)}</b> per hari untuk ${left} hari sisa.`;
+    }
+  }
+  $('status').innerHTML = msg;
+  renderNabung();
+  renderHistory();
+}
+
+function renderExtras(rd) {
+  $('extraRows').innerHTML = (cfg.extras || []).map(x => `
+    <div class="row"><span class="ic c-violet">📌</span>
+      <span class="nm">${esc(x.name)}<small><button class="chip" onclick="toggleMode('${x.id}')">${x.mode === 'once' ? 'sekali' : 'per hari'}</button>${x.mode === 'once' ? 'bulan ini' : `× ${rd} hari = ${rp(rd * (x.amt || 0))}`}</small></span>
+      <input class="amt x" type="text" inputmode="numeric" value="${rp(x.amt || 0)}" data-x="${x.id}" onfocus="editExtra(this)" onblur="saveExtra(this)">
+      <button class="del" onclick="delExtra('${x.id}')" aria-label="Hapus">✕</button></div>`).join('');
+}
+const findX = id => cfg.extras.find(x => x.id === id);
+function persistCfg() { try { localStorage.setItem(keyFor(Y, M) + '_cfg2', JSON.stringify(cfg)); } catch (e) {} }
+function editExtra(el) { el.value = findX(el.dataset.x).amt || ''; el.select(); }
+function saveExtra(el) {
+  const v = parseInt(String(el.value).replace(/\D/g, ''), 10);
+  findX(el.dataset.x).amt = isNaN(v) ? 0 : v;
+  persistCfg(); build(); recalc();
+}
+function toggleMode(id) { const x = findX(id); x.mode = x.mode === 'once' ? 'day' : 'once'; persistCfg(); build(); recalc(); }
+function delExtra(id) {
+  const x = findX(id);
+  if (confirm(`Hapus pengeluaran "${x.name}"?`)) { cfg.extras = cfg.extras.filter(e => e.id !== id); persistCfg(); build(); recalc(); }
+}
+let addMode = 'day';
+function setMode(m) { addMode = m; $('mDay').className = m === 'day' ? 'on' : ''; $('mOnce').className = m === 'once' ? 'on' : ''; }
+function showAdd() { $('addBtn').style.display = 'none'; $('addForm').style.display = 'block'; setMode('day'); $('xName').value = ''; $('xAmt').value = ''; $('xName').focus(); }
+function hideAdd() { $('addForm').style.display = 'none'; $('addBtn').style.display = 'block'; }
+function addExtra() {
+  const amt = parseInt(String($('xAmt').value).replace(/\D/g, ''), 10);
+  if (!amt) { $('xAmt').focus(); return; }
+  cfg.extras.push({ id: Date.now().toString(36), name: $('xName').value.trim() || 'Lainnya', amt, mode: addMode });
+  persistCfg(); hideAdd(); build(); recalc();
+}
+
+function renderNabung() {
+  const cnt = Object.values(db).filter(e => e.saved > 0).length;
+  const sum = Object.values(db).reduce((a, e) => a + (e.saved || 0), 0);
+  let all = 0;
+  allMonths().forEach(([y, m]) => { all += Object.values(readDb(y, m)).reduce((a, e) => a + (e.saved || 0), 0); });
+  $('nabStats').innerHTML = `
+    <div class="row"><span class="ic c-pink">🐷</span><span class="nm">Bulan ini<small>${cnt} dari ${DIM} hari</small></span><span class="val">${rp(sum)}</span></div>
+    <div class="mini"><i style="width:${Math.round(cnt / DIM * 100)}%"></i></div>
+    <div class="row"><span class="ic c-amber">🏦</span><span class="nm">Total semua bulan</span><span class="val">${rp(all)}</span></div>`;
+}
+
+function renderHistory() {
+  const rows = [];
+  allMonths().forEach(([y, m]) => {
+    const t = totals(readDb(y, m), readMan(y, m));
+    if (!t.g && !t.d) return;
+    rows.push({ y, m, t, net: netOf(t, readCfg(y, m), new Date(y, m + 1, 0).getDate()) });
+  });
+  rows.sort((a, b) => (b.y * 12 + b.m) - (a.y * 12 + a.m));
+  $('hist').innerHTML = rows.length
+    ? rows.map(r => `
+      <button class="hrow ${r.y === Y && r.m === M ? 'cur' : ''}" onclick="loadMonth(${r.y}, ${r.m})">
+        <span><b>${MONTHS[r.m]} ${r.y}${r.net >= TARGET ? ' 😊' : ''}</b><small>${r.t.d} hari kerja · kotor ${rp(r.t.g)}</small></span>
+        <b>${rp(r.net)}</b>
+      </button>`).join('')
+    : '<p class="note">Belum ada data tersimpan.</p>';
+}
+
+function initCfg() {
+  document.querySelectorAll('.amt[data-k]').forEach(el => { el.value = rp(cfg[el.dataset.k]); });
+}
+function editCfg(el) { el.value = cfg[el.dataset.k] || ''; el.select(); }
+function saveCfg(el) {
+  const v = parseInt(String(el.value).replace(/\D/g, ''), 10);
+  cfg[el.dataset.k] = isNaN(v) ? 0 : v;
+  try { localStorage.setItem(keyFor(Y, M) + '_cfg2', JSON.stringify(cfg)); } catch (e) {}
+  el.value = rp(cfg[el.dataset.k]);
+  build(); recalc();
+}
+
+// Konfirmasi dua kali tap (confirm() sering diblokir di halaman web)
+function twoTap(btn, fn) {
+  if (btn.dataset.armed) { clearTimeout(btn._t); btn.textContent = btn.dataset.label; delete btn.dataset.armed; fn(); return; }
+  btn.dataset.label = btn.textContent; btn.dataset.armed = '1'; btn.textContent = 'Yakin? Tap sekali lagi';
+  btn._t = setTimeout(() => { btn.textContent = btn.dataset.label; delete btn.dataset.armed; }, 4000);
+}
+
+function resetAll() {
+  db = {}; man = { gross: 0, days: 0 }; save(); writeMan(); build(); recalc();
+}
+
+const xmsg = t => { $('xmsg').textContent = t; };
+function exportData() {
+  const data = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k.startsWith('kwf_ojol_')) data[k] = localStorage.getItem(k);
+    }
+  } catch (e) {}
+  const n = Object.keys(data).length;
+  if (!n) { xmsg('Belum ada data untuk diekspor.'); return; }
+  const ta = $('xfer');
+  ta.value = JSON.stringify({ kwf: 1, data });
+  let ok = false;
+  try { ta.focus(); ta.select(); ok = document.execCommand('copy'); } catch (e) {}
+  xmsg(ok ? 'Data tersalin. Tempel di HP lain, lalu tap Impor.'
+          : 'Tekan lama teks di kotak, pilih Salin, lalu tempel di HP lain.');
+}
+function importData() {
+  let obj;
+  try { obj = JSON.parse($('xfer').value.trim()); } catch (e) { xmsg('Teksnya tidak terbaca. Tempel persis hasil Ekspor.'); return; }
+  if (!obj || obj.kwf !== 1 || typeof obj.data !== 'object') { xmsg('Ini bukan data hasil Ekspor tracker.'); return; }
+  let n = 0;
+  try {
+    Object.entries(obj.data).forEach(([k, v]) => {
+      if (k.startsWith('kwf_ojol_') && typeof v === 'string') { localStorage.setItem(k, v); n++; }
+    });
+  } catch (e) {}
+  if (!n) { xmsg('Tidak ada data yang bisa dimasukkan.'); return; }
+  loadMonth(Y, M);
+  xmsg(`Berhasil memasukkan ${n} data. Data bulan yang sama di HP ini diganti dengan data impor.`);
+}
+
+function loadMonth(y, m) {
+  const d = new Date(y, m, 1);
+  Y = d.getFullYear(); M = d.getMonth();
+  DIM = new Date(Y, M + 1, 0).getDate();
+  DAYS = Array.from({ length: DIM }, (_, i) => {
+    const w = new Date(Y, M, i + 1).getDay();
+    return { n: i + 1, day: DAY_ID[w], sun: w === 0 };
+  });
+  TODAY = (Y === curY && M === curM) ? now.getDate() : -1;
+  isPast = Y * 12 + M < curY * 12 + curM;
+  db = readDb(Y, M);
+  man = readMan(Y, M);
+  cfg = readCfg(Y, M);
+  $('mname').textContent = MONTHS[M] + ' ' + Y;
+  document.title = 'Tracker Ojol – ' + MONTHS[M] + ' ' + Y;
+  const filled = Object.keys(db).map(Number).filter(n => get(n).income > 0);
+  sel = TODAY > 0 ? TODAY : filled.length ? Math.min(DIM, Math.max(...filled) + 1) : 1;
+  $('picker').classList.remove('open');
+  initCfg(); build(); recalc();
+}
+const shift = k => loadMonth(Y, M + k);
+
+loadMonth(curY, curM);
+</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("tracker-sw.js").catch(()=>{}));</script>
+</body>
+</html>

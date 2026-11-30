@@ -1,0 +1,32 @@
+{
+  "name": "Tracker Ojol",
+  "short_name": "Tracker Ojol",
+  "description": "Catat order, pendapatan, dan biaya harian driver ojol",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef7f1",
+  "theme_color": "#00a846",
+  "icons": [
+    {
+      "src": "tracker-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "tracker-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "tracker-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
